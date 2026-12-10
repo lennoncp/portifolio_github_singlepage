@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#090d16" />
+    <meta
+      name="description"
+      content="Portfólio mobile-first de Lennon em página única (SPA): sites, softwares, sistemas e automações integrados a lennoncp, lennonrmctdev e lennonnteditora. Contato: lennon.palmerio@gmail.com | (61) 99290-8386."
+    />
+    <title>Lennon | Portfólio de Desenvolvimento de Software</title>
+
+    <link rel="preconnect" href="https://api.github.com" crossorigin />
+    <link rel="preconnect" href="https://github.com" crossorigin />
+    <link rel="prefetch" href="https://api.github.com/users/lennoncp/repos?sort=updated&per_page=100" as="fetch" crossorigin />
+
+    <!-- AEO: Dados estruturados JSON-LD -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "#lennon",
+            "name": "Lennon",
+            "email": "mailto:lennon.palmerio@gmail.com",
+            "telephone": "+55-61-99290-8386",
+            "jobTitle": "Desenvolvedor de Software",
+            "sameAs": [
+              "https://github.com/lennoncp",
+              "https://github.com/lennonrmctdev",
+              "https://github.com/lennonnteditora"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "#website",
+            "name": "Portfólio de Lennon",
+            "inLanguage": "pt-BR",
+            "author": { "@id": "#lennon" }
+          }
+        ]
+      }
+    </script>
+
+    <style>
+      :root {
+        --bg-canvas: #090d16;
+        --bg-surface: #111827;
+        --bg-elevated: #192234;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --brand: #38bdf8;
+        --brand-contrast: #04131d;
+        --accent-account: #a78bfa;
+        --whatsapp: #22c55e;
+        --whatsapp-contrast: #052e16;
+        --border-subtle: rgba(148, 163, 184, 0.18);
+        --touch-min: 48px;
+        --radius-md: 12px;
+        --radius-lg: 18px;
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background-color: var(--bg-canvas);
+        color: var(--text-main);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        min-height: 100dvh;
+        padding-bottom: calc(78px + var(--safe-bottom));
+        overflow-x: clip;
+        line-height: 1.55;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--brand);
+        outline-offset: 2px;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        background: var(--brand);
+        color: var(--brand-contrast);
+        padding: 0.75rem 1rem;
+        font-weight: 700;
+        z-index: 200;
+      }
+
+      .skip-link:focus {
+        left: 1rem;
+        top: 1rem;
+        border-radius: 8px;
+      }
+
+      .container {
+        width: min(100% - 2rem, 1140px);
+        margin-inline: auto;
+      }
+
+      /* Navegação */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 90;
+        min-height: 60px;
+        background: rgba(9, 13, 22, 0.88);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .nav-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 60px;
+      }
+
+      .brand {
+        font-weight: 800;
+        font-size: clamp(1rem, 2.5vw, 1.2rem);
+        color: var(--brand);
+        text-decoration: none;
+        min-height: var(--touch-min);
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .desktop-nav {
+        display: none;
+        gap: 0.4rem;
+      }
+
+      .desktop-nav a {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.92rem;
+        min-height: var(--touch-min);
+        padding: 0 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        border-radius: 10px;
+        transition: color 0.2s ease, background-color 0.2s ease;
+      }
+
+      .desktop-nav a:hover,
+      .desktop-nav a[aria-current="page"] {
+        color: var(--text-main);
+        background: var(--bg-surface);
+      }
+
+      /* Hero */
+      .hero {
+        padding-block: clamp(2rem, 6vw, 4.25rem) clamp(1.5rem, 4vw, 2.25rem);
+        display: grid;
+        gap: clamp(1rem, 3vw, 1.45rem);
+      }
+
+      .profile-row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .avatar {
+        width: 80px;
+        height: 80px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--brand);
+        background: var(--bg-surface);
+      }
+
+      .pill {
+        display: inline-block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--brand);
+        background: rgba(56, 189, 248, 0.12);
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        margin-bottom: 0.35rem;
+      }
+
+      h1 {
+        font-size: clamp(1.75rem, 5vw, 2.7rem);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+
+      .hero-copy {
+        color: var(--text-muted);
+        font-size: clamp(0.98rem, 2.2vw, 1.08rem);
+        max-width: 68ch;
+      }
+
+      .cta-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      .cta-center {
+        justify-content: center;
+      }
+
+      .btn {
+        min-height: var(--touch-min);
+        padding: 0.75rem 1.2rem;
+        border-radius: var(--radius-md);
+        font-weight: 700;
+        font-size: 0.92rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        border: 1px solid transparent;
+        cursor: pointer;
+        flex: 1 1 220px;
+        transition: transform 0.16s ease, border-color 0.2s ease, filter 0.2s ease;
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary {
+        background: var(--brand);
+        color: var(--brand-contrast);
+      }
+
+      .btn-whatsapp {
+        background: var(--whatsapp);
+        color: var(--whatsapp-contrast);
+      }
+
+      .btn-secondary {
+        background: var(--bg-surface);
+        color: var(--text-main);
+        border-color: var(--border-subtle);
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--brand);
+      }
+
+      /* Seções */
+      .section-block {
+        padding-block: clamp(1.75rem, 4vw, 3rem);
+        content-visibility: auto;
+        contain-intrinsic-size: auto 420px;
+      }
+
+      .section-title {
+        font-size: clamp(1.35rem, 3.5vw, 1.75rem);
+        margin-bottom: 0.3rem;
+      }
+
+      .section-subtitle {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .skills-grid {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+      }
+
+      .skill-chip {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        padding: 0.5rem 0.9rem;
+        border-radius: 10px;
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+
+      /* Filtros e busca */
+      .controls-stack {
+        display: grid;
+        gap: 0.9rem;
+        margin-bottom: 1.35rem;
+      }
+
+      .search-input {
+        width: 100%;
+        min-height: var(--touch-min);
+        padding: 0.7rem 1rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-surface);
+        color: var(--text-main);
+        font-size: 0.95rem;
+      }
+
+      .filter-label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        margin-bottom: 0.4rem;
+      }
+
+      .chip-bar {
+        display: flex;
+        gap: 0.5rem;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+        scrollbar-width: thin;
+      }
+
+      .chip {
+        min-height: 40px;
+        padding: 0.45rem 0.9rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-surface);
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.82rem;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .chip.is-active {
+        background: var(--brand);
+        color: var(--brand-contrast);
+        border-color: var(--brand);
+      }
+
+      /* Grid de Projetos */
+      .projects-grid {
+        list-style: none;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.15rem;
+      }
+
+      .repo-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1rem;
+        opacity: 0.65;
+        transform: translateY(8px);
+        content-visibility: auto;
+        contain-intrinsic-size: auto 240px;
+        transition: opacity 0.28s ease, transform 0.28s ease, border-color 0.2s ease;
+      }
+
+      .repo-card.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .repo-card:hover {
+        border-color: var(--brand);
+      }
+
+      .badges-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .badge-acc {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--accent-account);
+        background: rgba(167, 139, 250, 0.14);
+        padding: 0.2rem 0.55rem;
+        border-radius: 6px;
+      }
+
+      .badge-lang {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--brand);
+        background: rgba(56, 189, 248, 0.14);
+        padding: 0.2rem 0.55rem;
+        border-radius: 6px;
+      }
+
+      .repo-title {
+        font-size: 1.12rem;
+        font-weight: 700;
+      }
+
+      .repo-desc {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-top: 0.4rem;
+      }
+
+      .repo-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+      }
+
+      .repo-btn {
+        min-height: var(--touch-min);
+        padding: 0.5rem 0.85rem;
+        border-radius: 10px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1 1 110px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-elevated);
+        color: var(--text-main);
+        cursor: pointer;
+      }
+
+      .repo-btn-live {
+        background: #10b981;
+        color: #052e16;
+        border-color: transparent;
+      }
+
+      .status-banner {
+        padding: 1rem 1.25rem;
+        border-radius: var(--radius-md);
+        background: var(--bg-surface);
+        border: 1px dashed var(--border-subtle);
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+      }
+
+      /* Contato e Footer */
+      .contact-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: clamp(1.25rem, 4vw, 2.25rem);
+        text-align: center;
+        display: grid;
+        gap: 0.85rem;
+      }
+
+      .contact-info {
+        font-style: normal;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1.25rem;
+      }
+
+      .contact-info a {
+        color: var(--brand);
+        font-weight: 700;
+        text-decoration: none;
+        min-height: var(--touch-min);
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .site-footer {
+        border-top: 1px solid var(--border-subtle);
+        padding-block: 1.5rem;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+      }
+
+      .vitals-text {
+        margin-top: 0.35rem;
+        font-size: 0.78rem;
+        color: var(--brand);
+      }
+
+      /* Zona do Polegar no Mobile */
+      .thumb-dock {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 95;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.45rem;
+        padding: 0.5rem 0.75rem calc(0.5rem + var(--safe-bottom));
+        background: rgba(9, 13, 22, 0.92);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .thumb-item {
+        min-height: var(--touch-min);
+        border-radius: 10px;
+        background: var(--bg-surface);
+        color: var(--text-main);
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.86rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .thumb-wa {
+        background: var(--whatsapp);
+        color: var(--whatsapp-contrast);
+      }
+
+      /* Modal Lazy-Loaded */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 150;
+        background: rgba(2, 6, 17, 0.78);
+        backdrop-filter: blur(6px);
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+      }
+
+      .modal-panel {
+        width: min(100%, 540px);
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        display: grid;
+        gap: 0.9rem;
+      }
+
+      @media (min-width: 640px) {
+        .projects-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .btn {
+          flex: 0 1 auto;
+        }
+      }
+
+      @media (min-width: 820px) {
+        body {
+          padding-bottom: 0;
+        }
+        .desktop-nav {
+          display: flex;
+        }
+        .thumb-dock {
+          display: none;
+        }
+        .projects-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo-principal">Ir para o conteúdo principal</a>
+
+    <header class="topbar" role="banner">
+      <div class="container nav-bar">
+        <a href="#sobre" class="brand">&lt;Lennon.dev /&gt;</a>
+        <nav class="desktop-nav" aria-label="Navegação principal">
+          <a href="#sobre" aria-current="page">Sobre</a>
+          <a href="#stack">Stack</a>
+          <a href="#projetos">Projetos</a>
+          <a href="#contato">Contato</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="conteudo-principal" class="container" tabindex="-1">
+      <section id="sobre" class="hero" aria-labelledby="titulo-hero">
+        <div class="profile-row">
+          <img
+            id="gh-avatar"
+            src="https://github.com/lennoncp.png"
+            alt="Avatar de Lennon no GitHub"
+            width="80"
+            height="80"
+            loading="eager"
+            decoding="async"
+            class="avatar"
+          />
+          <div>
+            <span class="pill">Single Page • Mobile-First • PWA</span>
+            <h1 id="titulo-hero">Lennon</h1>
+          </div>
+        </div>
+
+        <p id="gh-bio" class="hero-copy">
+          Desenvolvedor focado em aplicações web, sites, softwares e automações. Repositórios unificados de
+          <strong>lennoncp</strong>, <strong>lennonrmctdev</strong> e <strong>lennonnteditora</strong> com acesso direto a código e demonstrações.
+        </p>
+
+        <div class="cta-group" role="group" aria-label="Ações principais">
+          <a href="#projetos" class="btn btn-primary">Ver Projetos e Softwares</a>
+          <a
+            href="https://wa.me/5561992908386?text=Ol%C3%A1%20Lennon%2C%20vi%20seu%20portf%C3%B3lio%20e%20gostaria%20de%20conversar."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-whatsapp"
+          >
+            WhatsApp (61) 99290-8386
+          </a>
+          <a href="mailto:lennon.palmerio@gmail.com" class="btn btn-secondary">lennon.palmerio@gmail.com</a>
+        </div>
+      </section>
+
+      <section id="stack" class="section-block" aria-labelledby="titulo-stack">
+        <h2 id="titulo-stack" class="section-title">Tecnologias e Arquitetura</h2>
+        <p class="section-subtitle">Competências principais e linguagens identificadas nos seus repositórios.</p>
+        <ul id="skills-list" class="skills-grid" aria-label="Lista de tecnologias">
+          <li class="skill-chip">HTML5 Semântico &amp; ARIA</li>
+          <li class="skill-chip">CSS Moderno (Grid, clamp, dvh)</li>
+          <li class="skill-chip">JavaScript SPA</li>
+          <li class="skill-chip">Service Worker &amp; Cache API</li>
+          <li class="skill-chip">Code Splitting &amp; Lazy Loading</li>
+        </ul>
+      </section>
+
+      <section id="projetos" class="section-block" aria-labelledby="titulo-projetos">
+        <h2 id="titulo-projetos" class="section-title">Projetos, Sites e Softwares</h2>
+        <p class="section-subtitle">
+          Contas sincronizadas: <code>lennoncp</code> (principal), <code>lennonrmctdev</code> e <code>lennonnteditora</code>.
+        </p>
+
+        <div class="controls-stack" role="region" aria-label="Filtros e busca de projetos">
+          <div>
+            <label for="repo-search" class="filter-label">Buscar projeto ou software</label>
+            <input
+              id="repo-search"
+              type="search"
+              class="search-input"
+              placeholder="Digite nome, palavra-chave ou linguagem..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div>
+            <span id="label-filtro-conta" class="filter-label">Conta / Organização</span>
+            <div id="account-filters" class="chip-bar" aria-labelledby="label-filtro-conta">
+              <button type="button" class="chip is-active" data-account="all" aria-pressed="true">Todos</button>
+              <button type="button" class="chip" data-account="lennoncp" aria-pressed="false">Principal (lennoncp)</button>
+              <button type="button" class="chip" data-account="lennonrmctdev" aria-pressed="false">lennonrmctdev</button>
+              <button type="button" class="chip" data-account="lennonnteditora" aria-pressed="false">lennonnteditora</button>
+            </div>
+          </div>
+
+          <div>
+            <span id="label-filtro-lang" class="filter-label">Linguagem</span>
+            <div id="lang-filters" class="chip-bar" aria-labelledby="label-filtro-lang">
+              <button type="button" class="chip is-active" data-lang="all" aria-pressed="true">Todas</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="projects-status" class="status-banner" role="status" aria-live="polite">
+          Sincronizando repositórios das três contas no GitHub...
+        </div>
+        <ul id="projects-grid" class="projects-grid" aria-label="Repositórios e projetos"></ul>
+      </section>
+
+      <section id="contato" class="section-block" aria-labelledby="titulo-contato">
+        <div class="contact-card">
+          <h2 id="titulo-contato">Contato Direto</h2>
+          <p>Disponível para desenvolvimento web, sites, sistemas, softwares e automações.</p>
+          <address class="contact-info">
+            <a href="mailto:lennon.palmerio@gmail.com">lennon.palmerio@gmail.com</a>
+            <a href="tel:+5561992908386">(61) 99290-8386</a>
+          </address>
+          <div class="cta-group cta-center">
+            <a
+              href="https://wa.me/5561992908386?text=Ol%C3%A1%20Lennon%2C%20vi%20seu%20portf%C3%B3lio%20e%20gostaria%20de%20conversar."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-whatsapp"
+            >
+              Chamar no WhatsApp
+            </a>
+            <a href="mailto:lennon.palmerio@gmail.com?subject=Contato%20-%20Portf%C3%B3lio" class="btn btn-primary">
+              Enviar E-mail
+            </a>
+            <a href="tel:+5561992908386" class="btn btn-secondary">Ligar (61) 99290-8386</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" role="contentinfo">
+      <div class="container">
+        <p>© <span id="ano-atual"></span> Lennon — lennon.palmerio@gmail.com • (61) 99290-8386</p>
+        <p id="vitals-readout" class="vitals-text" aria-live="polite">Core Web Vitals: medindo...</p>
+      </div>
+    </footer>
+
+    <!-- Zona do Polegar no Mobile -->
+    <nav class="thumb-dock" aria-label="Acesso rápido mobile">
+      <a href="#projetos" class="thumb-item">Projetos</a>
+      <a href="https://wa.me/5561992908386" target="_blank" rel="noopener noreferrer" class="thumb-item thumb-wa">WhatsApp</a>
+      <a href="mailto:lennon.palmerio@gmail.com" class="thumb-item">E-mail</a>
+    </nav>
+
+    <div id="modal-root" aria-live="polite"></div>
+
+    <script>
+      const ACCOUNTS = [
+        { username: "lennoncp", priority: 1 },
+        { username: "lennonrmctdev", priority: 2 },
+        { username: "lennonnteditora", priority: 2 }
+      ];
+      const IGNORE_FORKS = true;
+
+      document.getElementById("ano-atual").textContent = String(new Date().getFullYear());
+
+      // 1. Service Worker em página única via Blob + Cache API (PWA / Cache offline)
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        const swCode = `
+          const CACHE = "lennon-spa-single-v1";
+          self.addEventListener("install", (e) => {
+            e.waitUntil(caches.open(CACHE).then((c) => c.add(self.registration.scope)).then(() => self.skipWaiting()));
+          });
+          self.addEventListener("fetch", (e) => {
+            if (e.request.method !== "GET") return;
+            const url = new URL(e.request.url);
+            if (url.hostname === "api.github.com") {
+              e.respondWith(
+                caches.open(CACHE).then(async (c) => {
+                  const hit = await c.match(e.request);
+                  const req = fetch(e.request).then((res) => {
+                    if (res.ok) c.put(e.request, res.clone());
+                    return res;
+                  }).catch(() => hit);
+                  return hit || req;
+                })
+              );
+            }
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(swBlob);
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        });
+      }
+
+      // 2. Core Web Vitals (LCP e CLS)
+      (() => {
+        const readout = document.getElementById("vitals-readout");
+        let lcp = "—";
+        let cls = 0;
+        const paint = () => {
+          readout.textContent = `Core Web Vitals • LCP: ${lcp} • CLS: ${cls.toFixed(3)}`;
+        };
+        if ("PerformanceObserver" in window) {
+          try {
+            new PerformanceObserver((list) => {
+              const last = list.getEntries().at(-1);
+              if (last) {
+                lcp = `${Math.round(last.startTime)}ms`;
+                paint();
+              }
+            }).observe({ type: "largest-contentful-paint", buffered: true });
+
+            new PerformanceObserver((list) => {
+              for (const entry of list.getEntries()) {
+                if (!entry.hadRecentInput && entry.value) cls += entry.value;
+              }
+              paint();
+            }).observe({ type: "layout-shift", buffered: true });
+          } catch {}
+        }
+        paint();
+      })();
+
+      // 3. Navegação SPA com View Transitions
+      function goToSection(hash) {
+        const el = document.querySelector(hash);
+        if (!el) return;
+        const run = () => {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          document.querySelectorAll(".desktop-nav a").forEach((a) => {
+            a.setAttribute("aria-current", a.getAttribute("href") === hash ? "page" : "false");
+          });
+        };
+        if ("startViewTransition" in document) {
+          document.startViewTransition(run);
+        } else {
+          run();
+        }
+      }
+
+      document.addEventListener("click", (e) => {
+        const link = e.target.closest('a[href^="#"]');
+        if (!link) return;
+        const hash = link.getAttribute("href");
+        if (hash && hash.length > 1) {
+          e.preventDefault();
+          history.pushState(null, "", hash);
+          goToSection(hash);
+        }
+      });
+
+      window.addEventListener("popstate", () => {
+        if (location.hash) goToSection(location.hash);
+      });
+
+      // 4. Code Splitting sob demanda via módulo ES dinâmico (Blob + import())
+      let modalModulePromise = null;
+      function loadDetailsModalModule() {
+        if (!modalModulePromise) {
+          const moduleCode = `
+            export function openModal(repo, demoUrl, root) {
+              const updated = new Date(repo.updated_at).toLocaleDateString("pt-BR");
+              root.innerHTML = \`
+                <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+                  <div class="modal-panel">
+                    <div class="badges-row">
+                      <span class="badge-acc">@\${repo._account}</span>
+                      \${repo.language ? \`<span class="badge-lang">\${repo.language}</span>\` : ""}
+                    </div>
+                    <h3 id="modal-title">\${repo.name.replace(/[-_]/g, " ")}</h3>
+                    <p class="repo-desc">\${repo.description || "Projeto/software versionado no GitHub."}</p>
+                    <p class="section-subtitle" style="margin-bottom:0;">
+                      ⭐ \${repo.stargazers_count} • 🍴 \${repo.forks_count} • Atualizado em \${updated}
+                    </p>
+                    <div class="repo-actions">
+                      <a href="\${repo.html_url}" target="_blank" rel="noopener noreferrer" class="repo-btn">Repositório</a>
+                      \${demoUrl ? \`<a href="\${demoUrl}" target="_blank" rel="noopener noreferrer" class="repo-btn repo-btn-live">Abrir Site / App</a>\` : ""}
+                      <button type="button" id="close-modal-btn" class="repo-btn">Fechar</button>
+                    </div>
+                  </div>
+                </div>
+              \`;
+              const closeBtn = root.querySelector("#close-modal-btn");
+              const backdrop = root.querySelector(".modal-backdrop");
+              const close = () => { root.innerHTML = ""; };
+              closeBtn?.focus();
+              closeBtn?.addEventListener("click", close);
+              backdrop?.addEventListener("click", (ev) => { if (ev.target === backdrop) close(); });
+              document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") close(); }, { once: true });
+            }
+          `;
+          const blob = new Blob([moduleCode], { type: "application/javascript" });
+          const url = URL.createObjectURL(blob);
+          modalModulePromise = import(url);
+        }
+        return modalModulePromise;
+      }
+
+      // 5. Estado, Lazy Loading com IntersectionObserver e Prefetching
+      const state = { repos: [], account: "all", lang: "all", query: "" };
+      const gridEl = document.getElementById("projects-grid");
+      const statusEl = document.getElementById("projects-status");
+      const langBarEl = document.getElementById("lang-filters");
+      const accountBarEl = document.getElementById("account-filters");
+      const skillsEl = document.getElementById("skills-list");
+      const searchEl = document.getElementById("repo-search");
+      const modalRootEl = document.getElementById("modal-root");
+
+      const visibilityObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              visibilityObserver.unobserve(entry.target);
+            }
+          }
+        },
+        { rootMargin: "100px" }
+      );
+
+      function getDemoUrl(repo) {
+        let url = repo.homepage?.trim() || "";
+        if (url && !url.startsWith("http")) url = "https://" + url;
+        if (!url && repo.has_pages) url = `https://${repo._account}.github.io/${repo.name}/`;
+        return url;
+      }
+
+      function prefetchTarget(href) {
+        if (!href || document.querySelector(`link[rel="prefetch"][href="${href}"]`)) return;
+        const link = document.createElement("link");
+        link.rel = "prefetch";
+        link.href = href;
+        document.head.appendChild(link);
+      }
+
+      function buildLanguageFilters(repos) {
+        const langs = [...new Set(repos.map((r) => r.language).filter(Boolean))];
+        const knownSkills = new Set(Array.from(skillsEl.children).map((li) => li.textContent.trim().toLowerCase()));
+
+        langs.forEach((lang) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.dataset.lang = lang;
+          btn.setAttribute("aria-pressed", "false");
+          btn.textContent = lang;
+          langBarEl.appendChild(btn);
+
+          if (!knownSkills.has(lang.toLowerCase())) {
+            const li = document.createElement("li");
+            li.className = "skill-chip";
+            li.textContent = lang;
+            skillsEl.appendChild(li);
+            knownSkills.add(lang.toLowerCase());
+          }
+        });
+      }
+
+      function renderRepos() {
+        const q = state.query.trim().toLowerCase();
+        const filtered = state.repos.filter((repo) => {
+          const okAcc = state.account === "all" || repo._account === state.account;
+          const okLang = state.lang === "all" || repo.language === state.lang;
+          const okQuery =
+            !q ||
+            repo.name.toLowerCase().includes(q) ||
+            (repo.description && repo.description.toLowerCase().includes(q)) ||
+            (repo.language && repo.language.toLowerCase().includes(q));
+          return okAcc && okLang && okQuery;
+        });
+
+        gridEl.innerHTML = "";
+        if (filtered.length === 0) {
+          statusEl.textContent = "Nenhum projeto encontrado com os filtros atuais.";
+          return;
+        }
+
+        statusEl.textContent = `Exibindo ${filtered.length} projeto(s).`;
+
+        for (const repo of filtered) {
+          const demoUrl = getDemoUrl(repo);
+          const li = document.createElement("li");
+          li.className = "repo-card";
+          li.innerHTML = `
+            <div>
+              <div class="badges-row">
+                <span class="badge-acc">@${repo._account}</span>
+                ${repo.language ? `<span class="badge-lang">${repo.language}</span>` : ""}
+              </div>
+              <h3 class="repo-title">${repo.name.replace(/[-_]/g, " ")}</h3>
+              <p class="repo-desc">${repo.description || "Projeto/software versionado no GitHub."}</p>
+            </div>
+            <div class="repo-actions">
+              <button type="button" class="repo-btn" data-details-id="${repo.id}">Detalhes</button>
+              <a href="${repo.html_url}" target="_blank" rel="noopener noreferrer" class="repo-btn" data-prefetch-url="${repo.html_url}">Repositório</a>
+              ${
+                demoUrl
+                  ? `<a href="${demoUrl}" target="_blank" rel="noopener noreferrer" class="repo-btn repo-btn-live" data-prefetch-url="${demoUrl}">Abrir Site / App</a>`
+                  : ""
+              }
+            </div>
+          `;
+          visibilityObserver.observe(li);
+          gridEl.appendChild(li);
+        }
+      }
+
+      gridEl.addEventListener("pointerover", (e) => {
+        const link = e.target.closest("[data-prefetch-url]");
+        if (link) prefetchTarget(link.dataset.prefetchUrl);
+      });
+
+      gridEl.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-details-id]");
+        if (!btn) return;
+        const repo = state.repos.find((r) => r.id === Number(btn.dataset.detailsId));
+        if (!repo) return;
+        const { openModal } = await loadDetailsModalModule();
+        openModal(repo, getDemoUrl(repo), modalRootEl);
+      });
+
+      accountBarEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-account]");
+        if (!btn) return;
+        state.account = btn.dataset.account;
+        accountBarEl.querySelectorAll(".chip").forEach((c) => {
+          const active = c === btn;
+          c.classList.toggle("is-active", active);
+          c.setAttribute("aria-pressed", String(active));
+        });
+        renderRepos();
+      });
+
+      langBarEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-lang]");
+        if (!btn) return;
+        state.lang = btn.dataset.lang;
+        langBarEl.querySelectorAll(".chip").forEach((c) => {
+          const active = c === btn;
+          c.classList.toggle("is-active", active);
+          c.setAttribute("aria-pressed", String(active));
+        });
+        renderRepos();
+      });
+
+      searchEl.addEventListener("input", (e) => {
+        state.query = e.target.value;
+        renderRepos();
+      });
+
+      async function boot() {
+        try {
+          const profileRes = await fetch(`https://api.github.com/users/${ACCOUNTS[0].username}`);
+          if (profileRes.ok) {
+            const p = await profileRes.json();
+            if (p.avatar_url) document.getElementById("gh-avatar").src = p.avatar_url;
+            if (p.name) document.getElementById("titulo-hero").textContent = p.name;
+            if (p.bio) document.getElementById("gh-bio").textContent = p.bio;
+          }
+
+          const lists = await Promise.all(
+            ACCOUNTS.map(async (acc) => {
+              const res = await fetch(`https://api.github.com/users/${acc.username}/repos?sort=updated&per_page=100`);
+              if (!res.ok) return [];
+              const items = await res.json();
+              return items.map((item) => ({ ...item, _account: acc.username, _priority: acc.priority }));
+            })
+          );
+
+          state.repos = lists
+            .flat()
+            .filter((repo) => !(IGNORE_FORKS && repo.fork) && repo.name.toLowerCase() !== repo._account.toLowerCase())
+            .sort((a, b) => (a._priority !== b._priority ? a._priority - b._priority : new Date(b.updated_at) - new Date(a.updated_at)));
+
+          buildLanguageFilters(state.repos);
+          renderRepos();
+        } catch (err) {
+          statusEl.textContent = `Falha ao sincronizar repositórios: ${err.message}`;
+        }
+      }
+
+      boot();
+    </script>
+  </body>
+</html>
