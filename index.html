@@ -734,40 +734,14 @@
         { username: "lennonrmctdev", priority: 2 },
         { username: "lennonnteditora", priority: 2 }
       ];
-      const IGNORE_FORKS = true;
+      // Inclui forks por padrão: projetos derivados também podem ser trabalhos relevantes.
+      const IGNORE_FORKS = false;
 
       document.getElementById("ano-atual").textContent = String(new Date().getFullYear());
 
-      // 1. Service Worker em página única via Blob + Cache API (PWA / Cache offline)
-      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-        const swCode = `
-          const CACHE = "lennon-spa-single-v1";
-          self.addEventListener("install", (e) => {
-            e.waitUntil(caches.open(CACHE).then((c) => c.add(self.registration.scope)).then(() => self.skipWaiting()));
-          });
-          self.addEventListener("fetch", (e) => {
-            if (e.request.method !== "GET") return;
-            const url = new URL(e.request.url);
-            if (url.hostname === "api.github.com") {
-              e.respondWith(
-                caches.open(CACHE).then(async (c) => {
-                  const hit = await c.match(e.request);
-                  const req = fetch(e.request).then((res) => {
-                    if (res.ok) c.put(e.request, res.clone());
-                    return res;
-                  }).catch(() => hit);
-                  return hit || req;
-                })
-              );
-            }
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: "application/javascript" });
-        const swUrl = URL.createObjectURL(swBlob);
-        window.addEventListener("load", () => {
-          navigator.serviceWorker.register(swUrl).catch(() => {});
-        });
-      }
+      // Não registrar Service Worker via Blob: navegadores exigem um arquivo JS
+      // servido por HTTP(S). A tentativa anterior falhava silenciosamente e não
+      // oferecia cache offline real.
 
       // 2. Core Web Vitals (LCP e CLS)
       (() => {
@@ -830,28 +804,35 @@
         if (location.hash) goToSection(location.hash);
       });
 
+      function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+        })[char]);
+      }
+
       // 4. Code Splitting sob demanda via módulo ES dinâmico (Blob + import())
       let modalModulePromise = null;
       function loadDetailsModalModule() {
         if (!modalModulePromise) {
           const moduleCode = `
             export function openModal(repo, demoUrl, root) {
+              const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",\"":"&quot;","'":"&#39;"})[c]);
               const updated = new Date(repo.updated_at).toLocaleDateString("pt-BR");
               root.innerHTML = \`
                 <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
                   <div class="modal-panel">
                     <div class="badges-row">
-                      <span class="badge-acc">@\${repo._account}</span>
-                      \${repo.language ? \`<span class="badge-lang">\${repo.language}</span>\` : ""}
+                      <span class="badge-acc">@\${esc(repo._account)}</span>
+                      \${repo.language ? \`<span class="badge-lang">\${esc(repo.language)}</span>\` : ""}
                     </div>
-                    <h3 id="modal-title">\${repo.name.replace(/[-_]/g, " ")}</h3>
-                    <p class="repo-desc">\${repo.description || "Projeto/software versionado no GitHub."}</p>
+                    <h3 id="modal-title">\${esc(repo.name.replace(/[-_]/g, " "))}</h3>
+                    <p class="repo-desc">\${esc(repo.description || "Projeto/software versionado no GitHub.")}</p>
                     <p class="section-subtitle" style="margin-bottom:0;">
-                      ⭐ \${repo.stargazers_count} • 🍴 \${repo.forks_count} • Atualizado em \${updated}
+                      ⭐ \${Number(repo.stargazers_count) || 0} • 🍴 \${Number(repo.forks_count) || 0} • Atualizado em \${updated}
                     </p>
                     <div class="repo-actions">
-                      <a href="\${repo.html_url}" target="_blank" rel="noopener noreferrer" class="repo-btn">Repositório</a>
-                      \${demoUrl ? \`<a href="\${demoUrl}" target="_blank" rel="noopener noreferrer" class="repo-btn repo-btn-live">Abrir Site / App</a>\` : ""}
+                      <a href="\${esc(repo.html_url)}" target="_blank" rel="noopener noreferrer" class="repo-btn">Repositório</a>
+                      \${demoUrl ? \`<a href="\${esc(demoUrl)}" target="_blank" rel="noopener noreferrer" class="repo-btn repo-btn-live">Abrir Site / App</a>\` : ""}
                       <button type="button" id="close-modal-btn" class="repo-btn">Fechar</button>
                     </div>
                   </div>
@@ -897,9 +878,12 @@
 
       function getDemoUrl(repo) {
         let url = repo.homepage?.trim() || "";
-        if (url && !url.startsWith("http")) url = "https://" + url;
+        if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
         if (!url && repo.has_pages) url = `https://${repo._account}.github.io/${repo.name}/`;
-        return url;
+        try {
+          const parsed = new URL(url);
+          return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : "";
+        } catch { return ""; }
       }
 
       function prefetchTarget(href) {
@@ -961,18 +945,18 @@
           li.innerHTML = `
             <div>
               <div class="badges-row">
-                <span class="badge-acc">@${repo._account}</span>
-                ${repo.language ? `<span class="badge-lang">${repo.language}</span>` : ""}
+                <span class="badge-acc">@${escapeHTML(repo._account)}</span>
+                ${repo.language ? `<span class="badge-lang">${escapeHTML(repo.language)}</span>` : ""}
               </div>
-              <h3 class="repo-title">${repo.name.replace(/[-_]/g, " ")}</h3>
-              <p class="repo-desc">${repo.description || "Projeto/software versionado no GitHub."}</p>
+              <h3 class="repo-title">${escapeHTML(repo.name.replace(/[-_]/g, " "))}</h3>
+              <p class="repo-desc">${escapeHTML(repo.description || "Projeto/software versionado no GitHub.")}</p>
             </div>
             <div class="repo-actions">
               <button type="button" class="repo-btn" data-details-id="${repo.id}">Detalhes</button>
-              <a href="${repo.html_url}" target="_blank" rel="noopener noreferrer" class="repo-btn" data-prefetch-url="${repo.html_url}">Repositório</a>
+              <a href="${escapeHTML(repo.html_url)}" target="_blank" rel="noopener noreferrer" class="repo-btn" data-prefetch-url="${escapeHTML(repo.html_url)}">Repositório</a>
               ${
                 demoUrl
-                  ? `<a href="${demoUrl}" target="_blank" rel="noopener noreferrer" class="repo-btn repo-btn-live" data-prefetch-url="${demoUrl}">Abrir Site / App</a>`
+                  ? `<a href="${escapeHTML(demoUrl)}" target="_blank" rel="noopener noreferrer" class="repo-btn repo-btn-live" data-prefetch-url="${escapeHTML(demoUrl)}">Abrir Site / App</a>`
                   : ""
               }
             </div>
@@ -1025,34 +1009,72 @@
         renderRepos();
       });
 
-      async function boot() {
-        try {
-          const profileRes = await fetch(`https://api.github.com/users/${ACCOUNTS[0].username}`);
-          if (profileRes.ok) {
-            const p = await profileRes.json();
-            if (p.avatar_url) document.getElementById("gh-avatar").src = p.avatar_url;
-            if (p.name) document.getElementById("titulo-hero").textContent = p.name;
-            if (p.bio) document.getElementById("gh-bio").textContent = p.bio;
+      async function fetchAllRepos(account) {
+        const profileResponse = await fetch(`https://api.github.com/users/${encodeURIComponent(account.username)}`, {
+          headers: { Accept: "application/vnd.github+json" }, cache: "no-store"
+        });
+        if (!profileResponse.ok) {
+          const message = profileResponse.status === 404 ? "conta não encontrada ou indisponível" :
+            profileResponse.status === 403 ? "limite da API atingido ou acesso bloqueado" :
+            `GitHub respondeu HTTP ${profileResponse.status}`;
+          throw new Error(message);
+        }
+        const profile = await profileResponse.json();
+        const isOrg = profile.type === "Organization";
+        const endpoint = isOrg ? "orgs" : "users";
+        const all = [];
+        for (let page = 1; page <= 10; page++) {
+          const url = `https://api.github.com/${endpoint}/${encodeURIComponent(account.username)}/repos?sort=updated&per_page=100&page=${page}&type=public`;
+          const response = await fetch(url, {
+            headers: { Accept: "application/vnd.github+json" }, cache: "no-store"
+          });
+          if (!response.ok) {
+            const message = response.status === 403 ? "limite da API atingido ou acesso bloqueado" : `GitHub respondeu HTTP ${response.status}`;
+            throw new Error(message);
           }
+          const items = await response.json();
+          if (!Array.isArray(items)) throw new Error("resposta inesperada da API do GitHub");
+          all.push(...items);
+          if (items.length < 100) break;
+        }
+        return { profile, repos: all.map((item) => ({ ...item, _account: account.username, _priority: account.priority })) };
+      }
 
-          const lists = await Promise.all(
-            ACCOUNTS.map(async (acc) => {
-              const res = await fetch(`https://api.github.com/users/${acc.username}/repos?sort=updated&per_page=100`);
-              if (!res.ok) return [];
-              const items = await res.json();
-              return items.map((item) => ({ ...item, _account: acc.username, _priority: acc.priority }));
-            })
-          );
+      async function boot() {
+        statusEl.textContent = "Consultando as três contas do GitHub...";
+        const results = await Promise.all(ACCOUNTS.map(async (account) => {
+          try {
+            const data = await fetchAllRepos(account);
+            return { account, ...data, error: null };
+          } catch (error) {
+            return { account, profile: null, repos: [], error: error.message };
+          }
+        }));
 
-          state.repos = lists
-            .flat()
-            .filter((repo) => !(IGNORE_FORKS && repo.fork) && repo.name.toLowerCase() !== repo._account.toLowerCase())
-            .sort((a, b) => (a._priority !== b._priority ? a._priority - b._priority : new Date(b.updated_at) - new Date(a.updated_at)));
+        const primary = results.find((result) => result.account.username === ACCOUNTS[0].username);
+        if (primary?.profile) {
+          if (primary.profile.avatar_url) document.getElementById("gh-avatar").src = primary.profile.avatar_url;
+          if (primary.profile.name) document.getElementById("titulo-hero").textContent = primary.profile.name;
+          if (primary.profile.bio) document.getElementById("gh-bio").textContent = primary.profile.bio;
+        }
 
-          buildLanguageFilters(state.repos);
-          renderRepos();
-        } catch (err) {
-          statusEl.textContent = `Falha ao sincronizar repositórios: ${err.message}`;
+        const failures = results.filter((result) => result.error);
+        state.repos = results.flatMap((result) => result.repos)
+          .filter((repo) => !(IGNORE_FORKS && repo.fork))
+          .sort((a, b) => (a._priority !== b._priority ? a._priority - b._priority : new Date(b.updated_at) - new Date(a.updated_at)));
+
+        buildLanguageFilters(state.repos);
+        renderRepos();
+
+        const accountSummary = results.map((result) =>
+          result.error ? `${result.account.username}: falha (${result.error})` : `${result.account.username}: ${result.repos.length} repo(s)`
+        ).join(" • ");
+        if (state.repos.length) {
+          statusEl.textContent = `Encontrados ${state.repos.length} repositório(s). ${accountSummary}`;
+        } else if (failures.length === ACCOUNTS.length) {
+          statusEl.textContent = `Não foi possível carregar os repositórios. ${accountSummary}. Verifique conexão, CORS ou limite da API do GitHub.`;
+        } else {
+          statusEl.textContent = `As contas responderam, mas não há repositórios públicos disponíveis. ${accountSummary}`;
         }
       }
 
